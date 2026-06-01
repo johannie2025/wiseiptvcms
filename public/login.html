@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WiseIPTV — Connexion</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>body{background:#0f172a}</style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+<div class="w-full max-w-sm">
+  <div class="text-center mb-8">
+    <h1 class="text-3xl font-bold text-white">Wise<span class="text-blue-400">IPTV</span></h1>
+    <p class="text-slate-400 text-sm mt-1">Panneau d'activation</p>
+  </div>
+  <div class="bg-slate-800 rounded-2xl p-8 shadow-2xl border border-slate-700">
+    <div id="err" class="hidden mb-4 bg-red-900/60 border border-red-500 text-red-300 px-4 py-2 rounded-lg text-sm"></div>
+    <div class="space-y-4">
+      <div>
+        <label class="block text-slate-300 text-sm mb-1">Nom d'utilisateur</label>
+        <input id="username" type="text" autocomplete="username"
+          class="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:border-blue-400"
+          placeholder="admin">
+      </div>
+      <div>
+        <label class="block text-slate-300 text-sm mb-1">Mot de passe</label>
+        <input id="password" type="password" autocomplete="current-password"
+          class="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:border-blue-400"
+          placeholder="••••••••">
+      </div>
+      <button onclick="login()"
+        class="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold py-2.5 rounded-lg transition">
+        Se connecter
+      </button>
+    </div>
+  </div>
+  <p class="text-center text-slate-500 text-xs mt-6">W Design · +240 555 445 514</p>
+</div>
+<script>
+  // Si déjà connecté → dashboard
+  fetch('/auth/me').then(r=>r.ok&&(location.href='/dashboard.html')).catch(()=>{});
+  document.addEventListener('keydown', e => e.key==='Enter' && login());
+  async function login() {
+    const u=document.getElementById('username').value.trim();
+    const p=document.getElementById('password').value;
+    const err=document.getElementById('err');
+    err.classList.add('hidden');
+    const r = await fetch('/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p})});
+    if(r.ok) { location.href='/dashboard.html'; }
+    else { const d=await r.json(); err.textContent=d.error||'Erreur'; err.classList.remove('hidden'); }
+  }
+</script>
+</body></html>
